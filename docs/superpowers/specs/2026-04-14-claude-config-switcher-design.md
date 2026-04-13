@@ -45,10 +45,12 @@
 ### Global fallback files
 
 ```text
-~/.claude/
+<user-home>/.claude/
   provider-profiles.json
   plugin-groups.json
 ```
+
+Global registry files are resolved from the current user's home directory at runtime. Implementations must not hardcode OS-specific absolute paths or treat `~` as a plain literal string.
 
 ### Responsibilities
 
@@ -122,6 +124,9 @@
 - `groups.<name>.label`: optional display label.
 - `groups.<name>.plugins`: ordered plugin name list.
 - 插件列表需要去重，但保持用户定义顺序。
+- `enabledPlugins` is fully owned by the skill and is derived entirely from the active plugin group.
+- When the active plugin group changes, `enabledPlugins` is replaced as a whole.
+- Empty plugin groups must be written as `[]`, not omitted.
 - 第一版不支持 group inheritance。
 
 ### Target settings.local.json shape
@@ -142,6 +147,9 @@
     "feature-dev:feature-dev",
     "superpowers:verification-before-completion",
     "superpowers:requesting-code-review"
+  ],
+  "managedEnvOverrideKeys": [
+    "API_TIMEOUT_MS"
   ],
   "activeProfile": "proxy-work",
   "activePluginGroup": "coding",
@@ -166,6 +174,8 @@ For both profiles and plugin groups:
 1. Read project-level registry first.
 2. Read global registry second.
 3. If the same name exists in both places, project-level definition wins.
+4. Same-name project-level profiles or plugin groups replace the global definition entirely.
+5. Version 1 does not support deep merge between project-level and global-level entries.
 
 ### Token resolution
 
@@ -191,6 +201,7 @@ The skill must use partial ownership, not full-file overwrite.
 
 - `model`
 - `enabledPlugins`
+- `managedEnvOverrideKeys`
 - `activeProfile`
 - `activePluginGroup`
 - `providerSource`
@@ -207,6 +218,19 @@ The skill must use partial ownership, not full-file overwrite.
 - `ANTHROPIC_DEFAULT_SONNET_MODEL`
 - `ANTHROPIC_DEFAULT_OPUS_MODEL`
 - any keys from `envOverrides`
+
+### Dynamic env ownership
+
+- `managedEnvOverrideKeys` records which dynamic `envOverrides` keys were written by the skill in the last successful apply.
+- On later switches, keys still required by the next profile must be updated.
+- Keys listed in `managedEnvOverrideKeys` but not required by the next profile must be removed.
+- This cleanup rule applies only to previously managed override keys and must not remove unrelated user env values.
+
+### Model consistency
+
+- Top-level `model` must always equal `models.default`.
+- `env.ANTHROPIC_DEFAULT_MODEL` must always equal `models.default`.
+- Version 1 does not allow these two values to diverge.
 
 ### Fields the skill must preserve
 
@@ -291,6 +315,7 @@ Expected output:
 - previous plugin group -> next plugin group
 - preserved profile
 - updated plugin list
+- `enabledPlugins` replaced as a whole
 
 ### Switch both dimensions
 
