@@ -1,0 +1,47 @@
+{
+  "skill_name": "claude-config-switcher",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Show me the current Claude provider setup for this project.",
+      "expected_output": "Summarizes the active profile, active plugin group, source fields, current model, enabled plugins, and managed env override keys by using the current-state script.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "What provider profiles can I switch to in this project?",
+      "expected_output": "Lists resolved profiles from project and global registries, including source, baseUrl, and model details, without inventing names.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "What plugin groups are available here?",
+      "expected_output": "Lists resolved plugin groups with source and normalized plugin counts using the plugin-group listing script.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Switch this project to profile `proxy-work` and plugin group `coding`.",
+      "expected_output": "Applies both selections, reports the chosen profile and plugin group, source fields, effective model, enabled plugins, and whether the token came from env or fallback-token.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Keep the current plugins, but switch provider to `proxy-work`.",
+      "expected_output": "Switches only the profile, preserves the current active plugin group, and reports the resulting provider settings clearly.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Keep the current provider, but switch plugins to `coding`.",
+      "expected_output": "Switches only the plugin group, preserves the current active profile, and reports the resulting enabled plugin list clearly.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "Switch to profile `does-not-exist`.",
+      "expected_output": "Fails clearly with a non-zero result and an error that says the profile is unknown and shows available profile names.",
+      "files": []
+    }
+  ]
+}
