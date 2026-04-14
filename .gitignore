@@ -1,1 +1,13 @@
 .worktrees/
+
+# Local Claude runtime config
+.claude/settings.local.json
+.claude/provider-profiles.json
+.claude/plugin-groups.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Test caches
+.pytest_cache/
